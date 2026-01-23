@@ -1,0 +1,24 @@
+# Session Transcript - January 22, 2026
+
+**User:** Create a ctypes module for the unix port of micropython. Add a file named ctypes.py in micropython-lib/unix-ffi/ctypes/. Use the ffi module from ports/unix/modffi.c and uctypes module from extmode/moductypes.c to implement the same API as the cpython ctypes module. Reference the uctypes documentation in docs/library/uctypes.rst and tests in tests/extmod/. Reference the ffi example at examples/unix/ffi_example.py and the ffi tests in tests/ports/unix. Show that the ctypes module can successfully run the examples at lib/micropython-lib/unix-ffi/ctypes/example_qsort.py and lib/micropython-lib/unix-ffi/ctypes/example_errno.py. There's no need to add Windows support or the methods from ctypes.util.
+
+**Agent Implementation Summary:**
+
+1. **Architecture**:
+   - Implemented `ctypes.py` using `ffi` and `uctypes`.
+   - Used a custom metaclass `_CDataType` to support the CPython-style API (e.g., `Type * N` for arrays, `Type.in_dll()`).
+   - Integrated with `ffilib` (the project's internal library loader) for robust shared library handling.
+
+2. **Features**:
+   - `CDLL`: Dynamic library loading with function pointer caching.
+   - `CFUNCTYPE`: Python-to-C callbacks with automatic argument type wrapping.
+   - `POINTER()` and `Array`: Full support for pointer types and buffer-backed arrays.
+   - Primitive Types: `c_int`, `c_char`, `c_void_p`, `c_char_p`, `c_float`, `c_double`, `c_size_t`, etc.
+
+3. **Verification**:
+   - `example_qsort.py`: Successfully sorted a `bytearray` using `libc.qsort` and a Python callback.
+   - `example_errno.py`: Successfully read `errno` using `in_dll` and translated it via `libc.strerror`.
+
+**Files Created:**
+- `lib/micropython-lib/unix-ffi/ctypes/ctypes.py`
+- `transcript.txt`

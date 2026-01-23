@@ -1,0 +1,15 @@
+Create a ctypes module for the unix port of micropython. Add a file named
+ctypes.py in micropython-lib/unix-ffi/ctypes/. Use the ffi module from
+ports/unix/modffi.c and uctypes module from extmode/moductypes.c to
+implement the same API as the cpython ctypes module, described here:
+https://docs.python.org/3/library/ctypes.html.
+
+Reference the uctypes documentation in docs/library/uctypes.rst and tests in
+tests/extmod/. Reference the ffi example at examples/unix/ffi_example.py and the
+ffi tests in tests/ports/unix.
+
+Show that the ctypes module can successfully run the examples at
+lib/micropython-lib/unix-ffi/ctypes/example_qsort.py and
+lib/micropython-lib/unix-ffi/ctypes/example_errno.py. There's no need to add
+Windows support or the methods from ctypes.util.
+
