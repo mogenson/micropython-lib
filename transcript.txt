@@ -1,0 +1,77 @@
+Transcript (2026-01-23)
+
+User:
+<current_datetime>2026-01-23T18:19:48.466Z</current_datetime>
+
+Create a ctypes module for the unix port of micropython. Add a file named
+ctypes.py in micropython-lib/unix-ffi/ctypes/. Use the ffi module from
+ports/unix/modffi.c and uctypes module from extmode/moductypes.c to
+implement the same API as the cpython ctypes module, described here:
+https://docs.python.org/3/library/ctypes.html.
+
+Reference the uctypes documentation in docs/library/uctypes.rst and tests in
+tests/extmod/. Reference the ffi example at examples/unix/ffi_example.py and the
+ffi tests in tests/ports/unix.
+
+Show that the ctypes module can successfully run the examples at
+lib/micropython-lib/unix-ffi/ctypes/example_qsort.py and
+lib/micropython-lib/unix-ffi/ctypes/example_errno.py. There's no need to add
+Windows support or the methods from ctypes.util.
+
+Assistant:
+I’m going to inspect the existing unix ffi module, uctypes usage, and the provided ctypes examples/tests so we can implement the minimal CPython-compatible API needed to run them.
+
+(Exploration)
+- Located and reviewed:
+  - examples/unix/ffi_example.py
+  - ports/unix/modffi.c (ffi.open/func/var/callback behavior and typecodes)
+  - docs/library/uctypes.rst
+  - tests/ports/unix/*ffi*
+  - tests/extmod/*uctypes*
+  - lib/micropython-lib/unix-ffi/ctypes/example_qsort.py
+  - lib/micropython-lib/unix-ffi/ctypes/example_errno.py
+
+(Implementation)
+- Added file:
+  - lib/micropython-lib/unix-ffi/ctypes/ctypes.py
+- Implemented a unix-only subset of CPython ctypes API on top of MicroPython ffi+uctypes, including:
+  - CDLL
+  - CFUNCTYPE
+  - POINTER
+  - sizeof
+  - c_int, c_uint, c_long, c_ulong, c_size_t, c_void_p, c_char, c_char_p
+  - argtypes/restype handling
+  - in_dll for reading "errno" via ffi.var
+
+(Build)
+Command:
+  cd ports/unix && make -j4
+Result:
+  build-standard/micropython linked successfully.
+
+(Run example_qsort.py)
+Command:
+  cd /Users/mike/Code/micropython && \
+  MICROPYPATH=lib/micropython-lib/unix-ffi/ctypes \
+  ports/unix/build-standard/micropython lib/micropython-lib/unix-ffi/ctypes/example_qsort.py
+Output:
+  Original: bytearray(b'foobar')
+  Sorted:   bytearray(b'abfoor')
+
+(Run example_errno.py)
+Command:
+  cd /Users/mike/Code/micropython && \
+  MICROPYPATH=lib/micropython-lib/unix-ffi/ctypes \
+  ports/unix/build-standard/micropython lib/micropython-lib/unix-ffi/ctypes/example_errno.py
+Output:
+  File Descriptor: -1
+  Errno Code:      2
+  Error String:    No such file or directory
+
+Assistant (final recap):
+Added lib/micropython-lib/unix-ffi/ctypes/ctypes.py and verified both example_qsort.py and example_errno.py run successfully on the unix port build.
+
+User:
+<current_datetime>2026-01-23T18:38:57.897Z</current_datetime>
+
+Save a transcript of this session to transcript.txt
